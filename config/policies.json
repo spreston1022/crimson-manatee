@@ -1,20 +1,28 @@
 {
   "policies": [
     {
+      "name": "wrap-polls-array",
+      "policyType": "custom-code-outbound",
       "handler": {
-        "export": "SetQueryParamsInboundPolicy",
-        "module": "$import(@zuplo/runtime)",
-        "options": {
-          "params": [
-            {
-              "name": "poll_type",
-              "value": "approval"
-            }
-          ]
-        }
-      },
-      "name": "set-query-params-inbound",
-      "policyType": "set-query-params-inbound"
+        "export": "default",
+        "module": "$import(./modules/wrap-polls)"
+      }
+    },
+    {
+      "name": "wrap-subjects-array",
+      "policyType": "custom-code-outbound",
+      "handler": {
+        "export": "default",
+        "module": "$import(./modules/wrap-subjects)"
+      }
+    },
+    {
+      "name": "wrap-poll-types-array",
+      "policyType": "custom-code-outbound",
+      "handler": {
+        "export": "default",
+        "module": "$import(./modules/wrap-poll-types)"
+      }
     }
   ]
 }
