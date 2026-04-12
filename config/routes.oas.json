@@ -17,9 +17,7 @@
   ],
   "paths": {
     "/mcp": {
-      "x-zuplo-path": {
-        "pathMode": "open-api"
-      },
+      "x-zuplo-path": { "pathMode": "open-api" },
       "post": {
         "summary": "VoteHub MCP Server",
         "description": "MCP server exposing VoteHub polling data as AI tools.",
@@ -35,35 +33,20 @@
               "debugMode": false,
               "includeStructuredContent": true,
               "operations": [
-                {
-                  "file": "./config/routes.oas.json",
-                  "id": "getPolls"
-                },
-                {
-                  "file": "./config/routes.oas.json",
-                  "id": "getSubjects"
-                },
-                {
-                  "file": "./config/routes.oas.json",
-                  "id": "getPollTypes"
-                },
-                {
-                  "file": "./config/routes.oas.json",
-                  "id": "widgetChatGPT"
-                }
+                { "file": "./config/routes.oas.json", "id": "getPolls" },
+                { "file": "./config/routes.oas.json", "id": "getSubjects" },
+                { "file": "./config/routes.oas.json", "id": "getPollTypes" },
+                { "file": "./config/routes.oas.json", "id": "widgetChatGPT" }
               ]
             }
           },
-          "policies": {
-            "inbound": []
-          }
+          "policies": { "inbound": [] }
         }
       }
     },
+
     "/polls": {
-      "x-zuplo-path": {
-        "pathMode": "open-api"
-      },
+      "x-zuplo-path": { "pathMode": "open-api" },
       "get": {
         "operationId": "getPolls",
         "summary": "List polls",
@@ -74,29 +57,21 @@
             "in": "query",
             "required": false,
             "description": "Filter by poll type. Always provide this parameter. Call get_poll_types first to get the full list of valid values (e.g. approval, favorability, generic-ballot, us-senator, governor, etc.).",
-            "schema": {
-              "type": "string"
-            }
+            "schema": { "type": "string" }
           },
           {
             "name": "subject",
             "in": "query",
             "required": false,
             "description": "Filter by subject (e.g. \"donald-trump\" or \"Donald Trump\"). Always provide this parameter. Call get_subjects first to get the full list of valid values. Dashes and spaces are interchangeable.",
-            "schema": {
-              "type": "string",
-              "example": "donald-trump"
-            }
+            "schema": { "type": "string", "example": "donald-trump" }
           },
           {
             "name": "pollster",
             "in": "query",
             "required": false,
             "description": "Optionally filter by pollster name (e.g. \"ipsos\"). Dashes and spaces are interchangeable.",
-            "schema": {
-              "type": "string",
-              "example": "ipsos"
-            }
+            "schema": { "type": "string", "example": "ipsos" }
           }
         ],
         "responses": {
@@ -109,14 +84,10 @@
                   "properties": {
                     "polls": {
                       "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Poll"
-                      }
+                      "items": { "$ref": "#/components/schemas/Poll" }
                     }
                   },
-                  "required": [
-                    "polls"
-                  ]
+                  "required": ["polls"]
                 }
               }
             }
@@ -127,24 +98,17 @@
           "handler": {
             "export": "urlForwardHandler",
             "module": "$import(@zuplo/runtime)",
-            "options": {
-              "baseUrl": "https://api.votehub.com"
-            }
+            "options": { "baseUrl": "https://api.votehub.com" }
           },
           "policies": {
             "inbound": [],
-            "outbound": [
-              "wrap-polls-array"
-            ]
+            "outbound": ["wrap-polls-array"]
           },
           "mcp": {
             "type": "tool",
             "name": "get_polls",
             "description": "Fetch political polls from VoteHub. Always call get_poll_types and get_subjects first to discover valid values, then call this tool with both poll_type and subject specified. Never call this tool without filters as the response will be too large to process.",
-            "annotations": {
-              "readOnlyHint": true,
-              "idempotentHint": true
-            },
+            "annotations": { "readOnlyHint": true, "idempotentHint": true },
             "_meta": {
               "openai/outputTemplate": "ui://votehub/widget-chatgpt",
               "openai/toolInvocation/invoking": "Fetching live poll data…",
@@ -154,14 +118,13 @@
         }
       }
     },
+
     "/subjects": {
-      "x-zuplo-path": {
-        "pathMode": "open-api"
-      },
+      "x-zuplo-path": { "pathMode": "open-api" },
       "get": {
         "operationId": "getSubjects",
         "summary": "List subjects",
-        "description": "Returns all distinct poll subjects and the poll types compatible with each. Always call this before get_polls to discover valid subject and poll_type combinations.",
+        "description": "Returns all distinct poll subjects and the poll types compatible with each. Call this when the user asks what subjects, topics, politicians, races, or people are available to poll. Always call this before get_polls to discover valid subject and poll_type combinations.",
         "parameters": [],
         "responses": {
           "200": {
@@ -173,14 +136,10 @@
                   "properties": {
                     "subjects": {
                       "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Subject"
-                      }
+                      "items": { "$ref": "#/components/schemas/Subject" }
                     }
                   },
-                  "required": [
-                    "subjects"
-                  ]
+                  "required": ["subjects"]
                 }
               }
             }
@@ -191,24 +150,17 @@
           "handler": {
             "export": "urlForwardHandler",
             "module": "$import(@zuplo/runtime)",
-            "options": {
-              "baseUrl": "https://api.votehub.com"
-            }
+            "options": { "baseUrl": "https://api.votehub.com" }
           },
           "policies": {
             "inbound": [],
-            "outbound": [
-              "wrap-subjects-array"
-            ]
+            "outbound": ["wrap-subjects-array"]
           },
           "mcp": {
             "type": "tool",
             "name": "get_subjects",
-            "description": "List all available poll subjects and which poll types are compatible with each. Always call this before get_polls to discover valid subject and poll_type combinations.",
-            "annotations": {
-              "readOnlyHint": true,
-              "idempotentHint": true
-            },
+            "description": "List all available poll subjects and which poll types are compatible with each. Call this when the user asks what subjects, topics, politicians, races, or people are available to poll. Always call this before get_polls to discover valid subject and poll_type combinations.",
+            "annotations": { "readOnlyHint": true, "idempotentHint": true },
             "_meta": {
               "openai/outputTemplate": "ui://votehub/widget-chatgpt",
               "openai/toolInvocation/invoking": "Fetching subjects…",
@@ -218,10 +170,9 @@
         }
       }
     },
+
     "/poll-types": {
-      "x-zuplo-path": {
-        "pathMode": "open-api"
-      },
+      "x-zuplo-path": { "pathMode": "open-api" },
       "get": {
         "operationId": "getPollTypes",
         "summary": "List poll types",
@@ -237,14 +188,10 @@
                   "properties": {
                     "poll_types": {
                       "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
+                      "items": { "type": "string" }
                     }
                   },
-                  "required": [
-                    "poll_types"
-                  ]
+                  "required": ["poll_types"]
                 }
               }
             }
@@ -255,24 +202,17 @@
           "handler": {
             "export": "urlForwardHandler",
             "module": "$import(@zuplo/runtime)",
-            "options": {
-              "baseUrl": "https://api.votehub.com"
-            }
+            "options": { "baseUrl": "https://api.votehub.com" }
           },
           "policies": {
             "inbound": [],
-            "outbound": [
-              "wrap-poll-types-array"
-            ]
+            "outbound": ["wrap-poll-types-array"]
           },
           "mcp": {
             "type": "tool",
             "name": "get_poll_types",
             "description": "List all poll types available in VoteHub. Always call this before get_polls to discover valid poll_type values. Values include approval, favorability, generic-ballot, us-senator, governor, mayor, and more.",
-            "annotations": {
-              "readOnlyHint": true,
-              "idempotentHint": true
-            },
+            "annotations": { "readOnlyHint": true, "idempotentHint": true },
             "_meta": {
               "openai/outputTemplate": "ui://votehub/widget-chatgpt",
               "openai/toolInvocation/invoking": "Fetching poll types…",
@@ -282,32 +222,23 @@
         }
       }
     },
+
     "/vote_hub_widget.html": {
-      "x-zuplo-path": {
-        "pathMode": "open-api"
-      },
+      "x-zuplo-path": { "pathMode": "open-api" },
       "get": {
         "operationId": "widgetChatGPT",
         "summary": "ChatGPT App Widget",
         "description": "Serves the VoteHub ChatGPT App HTML widget.",
         "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Widget HTML"
-          }
-        },
+        "responses": { "200": { "description": "Widget HTML" } },
         "x-zuplo-route": {
           "corsPolicy": "none",
           "handler": {
             "export": "urlForwardHandler",
             "module": "$import(@zuplo/runtime)",
-            "options": {
-              "baseUrl": "https://project-ox76b.vercel.app"
-            }
+            "options": { "baseUrl": "https://project-ox76b.vercel.app" }
           },
-          "policies": {
-            "inbound": []
-          },
+          "policies": { "inbound": [] },
           "mcp": {
             "type": "resource",
             "name": "votehub_widget_chatgpt",
@@ -319,133 +250,46 @@
       }
     }
   },
+
   "components": {
     "schemas": {
       "Poll": {
         "type": "object",
         "description": "A single political poll record.",
         "properties": {
-          "id": {
-            "type": "string",
-            "example": "appdonips4x59vt9j"
-          },
-          "poll_type": {
-            "type": "string",
-            "example": "approval"
-          },
-          "sample_size": {
-            "type": "string",
-            "example": "1174"
-          },
-          "population": {
-            "type": "string",
-            "description": "lv = likely voters, rv = registered voters, a = adults",
-            "example": "a"
-          },
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date"
-          },
-          "start_date": {
-            "type": "string",
-            "format": "date"
-          },
-          "end_date": {
-            "type": "string",
-            "format": "date"
-          },
-          "pollster": {
-            "type": "string",
-            "example": "Ipsos"
-          },
-          "answers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Answer"
-            }
-          },
-          "seat_name": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "sponsors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "example": [
-              "Reuters"
-            ]
-          },
-          "internal": {
-            "type": "boolean"
-          },
-          "partisan": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "subject": {
-            "type": "string",
-            "example": "Donald Trump"
-          }
+          "id": { "type": "string", "example": "appdonips4x59vt9j" },
+          "poll_type": { "type": "string", "example": "approval" },
+          "sample_size": { "type": "string", "example": "1174" },
+          "population": { "type": "string", "description": "lv = likely voters, rv = registered voters, a = adults", "example": "a" },
+          "url": { "type": "string", "format": "uri" },
+          "created_at": { "type": "string", "format": "date" },
+          "start_date": { "type": "string", "format": "date" },
+          "end_date": { "type": "string", "format": "date" },
+          "pollster": { "type": "string", "example": "Ipsos" },
+          "answers": { "type": "array", "items": { "$ref": "#/components/schemas/Answer" } },
+          "seat_name": { "type": ["string", "null"] },
+          "sponsors": { "type": "array", "items": { "type": "string" }, "example": ["Reuters"] },
+          "internal": { "type": "boolean" },
+          "partisan": { "type": ["string", "null"] },
+          "subject": { "type": "string", "example": "Donald Trump" }
         },
-        "required": [
-          "id",
-          "poll_type",
-          "pollster",
-          "start_date",
-          "end_date",
-          "answers",
-          "subject"
-        ]
+        "required": ["id", "poll_type", "pollster", "start_date", "end_date", "answers", "subject"]
       },
       "Answer": {
         "type": "object",
         "properties": {
-          "choice": {
-            "type": "string",
-            "example": "Approve"
-          },
-          "pct": {
-            "type": "number",
-            "example": 44
-          }
+          "choice": { "type": "string", "example": "Approve" },
+          "pct": { "type": "number", "example": 44 }
         },
-        "required": [
-          "choice",
-          "pct"
-        ]
+        "required": ["choice", "pct"]
       },
       "Subject": {
         "type": "object",
         "properties": {
-          "subject": {
-            "type": "string",
-            "example": "Donald Trump"
-          },
-          "poll_types": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "example": [
-              "favorability",
-              "approval"
-            ]
-          }
+          "subject": { "type": "string", "example": "Donald Trump" },
+          "poll_types": { "type": "array", "items": { "type": "string" }, "example": ["favorability", "approval"] }
         },
-        "required": [
-          "subject",
-          "poll_types"
-        ]
+        "required": ["subject", "poll_types"]
       }
     }
   }
